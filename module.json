@@ -1,0 +1,10 @@
+{
+    "name": "Stripe",
+    "type": "integration",
+    "title": "Stripe",
+    "description": "Take card payments and subscriptions through Stripe: the connection other modules use.",
+    "author": "Kevin Bruce",
+    "version": "1.0.0",
+    "core": "2.109.0",
+    "requires": []
+}
