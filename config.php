@@ -9,7 +9,6 @@
  * (docs/architecture/integrations.md, "Connectors").
  */
 $config = [
-    "module_machine_name" => "es_stripe",
     // Bump the patch digit for a fix (1.0.0 -> 1.0.1), the minor one only
     // for a feature; never renumber a released version. Keep module.json's
     // "version" the same.

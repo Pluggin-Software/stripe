@@ -64,14 +64,14 @@ class Stripe extends Modules implements ModulesInterface
      * needed comes from the secret() seam, the same shape as
      * LinkedAccounts::probe() and Turnstile::probe(). Returns
      * [bool|null, string]: true connected, false failed, null not finished
-     * setting up yet — which is not a failure (docs/architecture/integrations.md,
-     * "'skipped' is deliberately an info box and not a warning").
+     * setting up yet — which is not a failure (Integrations::badge() and
+     * ApiCredentials' test renderer show null as an info box, not a warning).
      *
      * Nothing here names a module: the secret is read unscoped (the shared
      * set every caller gets unless a module asked for its own,
      * Integrations::secret($core, …, for:)).
      */
-    public static function probe(Core $core): array
+    public static function probe(Core $core, array $entry = []): array
     {
         $key = Integrations::secret($core, 'stripe', 'secret_key');
 
