@@ -226,4 +226,43 @@ final class StripeAPITest extends TestCase
 
         self::assertSame([null, 'No secret key yet'], Stripe::probe($core));
     }
+
+    /** 1.0.2: for_core() reads the stored key — with none stored it refuses as the constructor does. */
+    public function testForCoreWithNoStoredKeyRefuses(): void
+    {
+        $db = $this->createStub(DB::class);
+        $db->method('column_exists')->willReturn(true);
+        $db->method('select')->willReturn([]);
+
+        $core               = (new ReflectionClass(Core::class))->newInstanceWithoutConstructor();
+        $core->db           = $db;
+        $core->config_root  = sys_get_temp_dir();
+        $core->app_root     = sys_get_temp_dir();
+        $core->session      = [];
+        $core->config       = [];
+
+        $this->expectException(InvalidArgumentException::class);
+        StripeAPI::for_core($core);
+    }
+
+    /** 1.0.2: probe_with() names the account when Stripe answers. */
+    public function testProbeWithAWorkingKeyNamesTheAccount(): void
+    {
+        $api = $this->api(200, '{"id":"acct_1","business_profile":{"name":"Pluggin Software, LLC"}}');
+
+        self::assertSame([true, 'Connected to Pluggin Software, LLC.'], Stripe::probe_with($api));
+        self::assertStringEndsWith('/v1/account', $this->sent[0]['url']);
+    }
+
+    /** 1.0.2: probe_with() carries Stripe's own words when the key is refused. */
+    public function testProbeWithARefusedKeySaysWhy(): void
+    {
+        $api = $this->api(401, '{"error":{"message":"Invalid API Key provided"}}');
+
+        [$ok, $why] = Stripe::probe_with($api);
+
+        self::assertFalse($ok);
+        self::assertStringContainsString('Invalid API Key provided', $why);
+        self::assertStringNotContainsString(self::KEY, $why);
+    }
 }

@@ -79,8 +79,14 @@ class Stripe extends Modules implements ModulesInterface
             return [null, 'No secret key yet'];
         }
 
+        return self::probe_with(StripeAPI::for_core($core));
+    }
+
+    /** The test itself, given a client (1.0.2) — so a test can hand it one with a fake transport. */
+    public static function probe_with(StripeAPI $api): array
+    {
         try {
-            $account = (new StripeAPI($key))->account();
+            $account = $api->account();
         } catch (\Throwable $e) {
             return [false, $e->getMessage()];
         }

@@ -12,7 +12,7 @@ $config = [
     // Bump the patch digit for a fix (1.0.0 -> 1.0.1), the minor one only
     // for a feature; never renumber a released version. Keep module.json's
     // "version" the same.
-    "version_number" => '1.0.1',
+    "version_number" => '1.0.2',
     "module_name" => "Stripe",
     "author" => "Kevin Bruce",
 

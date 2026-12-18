@@ -47,6 +47,18 @@ final class StripeAPI
         $this->transport = $transport ?? $this->curl(...);
     }
 
+    /**
+     * The client for this site's stored Stripe key (1.0.2, the connector
+     * shape): Integrations::secret('stripe', 'secret_key'), a module's own
+     * key first when $for names one (core 2.109.0), else the shared one.
+     * Throws InvalidArgumentException when no key is stored, as the
+     * constructor does for an empty one — ask probe() for "set up yet?".
+     */
+    public static function for_core(\estuaries\Core $core, ?string $for = null): static
+    {
+        return new static((string) (\estuaries\Integrations::secret($core, 'stripe', 'secret_key', for: $for) ?? ''));
+    }
+
     /** POST /v1/checkout/sessions. @return array the session (its `url` is where to send the buyer) */
     public function checkout_session(array $params): array
     {
